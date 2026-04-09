@@ -1,26 +1,209 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-pixel: var(--font-pixel);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Animations ─────────────────────────────── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+@keyframes glitch {
+  0%        { transform: translate(0);        filter: none; }
+  15%       { transform: translate(-3px, 1px); filter: hue-rotate(90deg); }
+  30%       { transform: translate(3px, -1px); filter: hue-rotate(200deg); }
+  45%       { transform: translate(-2px, 2px); filter: none; }
+  60%       { transform: translate(2px, -2px); filter: hue-rotate(270deg); }
+  75%       { transform: translate(-1px, 0);   filter: none; }
+  100%      { transform: translate(0);        filter: none; }
+}
+.glitch-text:hover {
+  animation: glitch 0.35s steps(1) infinite;
+  cursor: default;
+}
+@keyframes rgb-shift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes scanline {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; }
+  50%       { opacity: 1; }
+}
+@keyframes achieveIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Hide system cursor sitewide */
+* { cursor: none !important; }
+
+/* ── Background ─────────────────────────────── */
+.game-bg {
+  background-color: #0d0d14;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(139, 92, 246, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 30% at 80% 110%, rgba(6, 182, 212, 0.1) 0%, transparent 60%);
+}
+
+/* Scanline overlay */
+.game-bg::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.08) 2px,
+    rgba(0,0,0,0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Gradient title ─────────────────────────── */
+.title-gradient {
+  background: linear-gradient(135deg, #a855f7 0%, #06b6d4 50%, #ec4899 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: rgb-shift 4s ease infinite;
+}
+
+/* ── Accent colors ──────────────────────────── */
+.accent-purple { color: #a855f7; }
+.accent-cyan   { color: #06b6d4; }
+
+.glow-purple { text-shadow: 0 0 12px #a855f788, 0 0 30px #a855f744; }
+.glow-cyan   { text-shadow: 0 0 12px #06b6d488, 0 0 30px #06b6d444; }
+
+/* ── Cursor blink ───────────────────────────── */
+.cursor::after {
+  content: '|';
+  animation: blink 0.8s step-end infinite;
+  background: linear-gradient(135deg, #a855f7, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-left: 2px;
+}
+
+/* ── Cards ──────────────────────────────────── */
+.card-game {
+  position: relative;
+  background: linear-gradient(135deg, rgba(139,92,246,0.05) 0%, rgba(6,182,212,0.03) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.card-game:hover {
+  border-color: rgba(139, 92, 246, 0.6);
+  box-shadow: 0 0 30px rgba(139,92,246,0.15), 0 0 60px rgba(6,182,212,0.06);
+  transform: translateY(-2px);
+}
+/* Corner brackets */
+.card-game::before,
+.card-game::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: #a855f7;
+  border-style: solid;
+  opacity: 0.5;
+  transition: opacity 0.25s;
+}
+.card-game::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.card-game::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+.card-game:hover::before,
+.card-game:hover::after { opacity: 1; }
+
+/* ── Tags ───────────────────────────────────── */
+.tag-game {
+  background: rgba(6,182,212,0.08);
+  border: 2px solid rgba(6,182,212,0.3);
+  color: #06b6d4;
+  font-family: var(--font-pixel);
+  font-size: 0.45rem;
+  line-height: 1.6;
+  image-rendering: pixelated;
+}
+
+/* ── Buttons / links ────────────────────────── */
+.btn-game {
+  position: relative;
+  font-family: var(--font-pixel);
+  font-size: 0.5rem;
+  line-height: 1.6;
+  letter-spacing: 0.05em;
+  color: #a78bfa;
+  border: 2px solid rgba(139,92,246,0.5);
+  background: rgba(139,92,246,0.08);
+  padding: 0.5rem 1rem;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  image-rendering: pixelated;
+}
+.btn-game:hover {
+  background: rgba(139,92,246,0.22);
+  border-color: rgba(139,92,246,0.9);
+  color: #fff;
+}
+
+/* ── Section label ──────────────────────────── */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(139,92,246,0.5), transparent);
+  image-rendering: pixelated;
+}
+
+/* ── Status badges ──────────────────────────── */
+.badge-live {
+  font-family: var(--font-pixel);
+  font-size: 0.45rem;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  color: #4ade80;
+  border: 2px solid rgba(74,222,128,0.4);
+  background: rgba(74,222,128,0.07);
+  padding: 0.2rem 0.5rem;
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+.badge-wip {
+  font-family: var(--font-pixel);
+  font-size: 0.45rem;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  color: #f59e0b;
+  border: 2px solid rgba(245,158,11,0.4);
+  background: rgba(245,158,11,0.07);
+  padding: 0.2rem 0.5rem;
+}
+
+/* ── Divider ────────────────────────────────── */
+.divider-game {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(139,92,246,0.4), rgba(6,182,212,0.4), transparent);
 }
